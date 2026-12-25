@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Diff Checker — compare two texts</title>
+<meta name="description" content="Compare two versions of a text, contract or code. Side-by-side with word highlights, unified diff you can download, and a word view. Runs offline; nothing is uploaded.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Text Diff Checker</h1><p>See exactly what changed between two versions</p></header>
+<main>
+<section class="card">
+  <div class="cols">
+    <label class="field">Original<textarea id="a" spellcheck="false"></textarea></label>
+    <label class="field">Changed<textarea id="b" spellcheck="false"></textarea></label>
+  </div>
+  <div class="row">
+    <label class="field">View<select id="view"><option value="side">Side by side</option><option value="unified">Unified diff</option><option value="words">Words (for prose)</option></select></label>
+    <label class="field"><span><input id="ws" type="checkbox"> Ignore spacing</span></label>
+    <label class="field"><span><input id="case" type="checkbox"> Ignore case</span></label>
+    <button id="swap" type="button">Swap</button><button id="sample" type="button">Sample</button>
+    <label class="field">Load original<input id="fa" type="file"></label><label class="field">Load changed<input id="fb" type="file"></label>
+  </div>
+  <p id="stats" aria-live="polite"></p>
+</section>
+<section class="card"><div class="view" id="out"></div><div class="row"><button id="dl" type="button">Download .diff</button><button id="copy" type="button">Copy unified diff</button></div></section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/text-diff-checker">Source on GitHub</a> · MIT</footer>
+<script src="diff.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,1 @@
+{ "name": "text-diff-checker", "version": "1.0.0", "private": true, "description": "Offline text diff with side-by-side, unified and word views", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }
