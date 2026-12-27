@@ -36,10 +36,15 @@
     for (i = 0; i < suf; i++) ops.push({ t: '=', a: A[A.length - suf + i], b: B[B.length - suf + i] });
     return ops;
   }
-  function norm(opts) { return function (s) { var x = s; if (opts.ignoreWs) x = x.replace(/\s+/g, ' ').trim(); if (opts.ignoreCase) x = x.toLowerCase(); return x; }; }
+  function norm(opts) { return function (s) { var x = s; if (opts.ignoreWs) x = x.replace(/\s+/g, ' ').trim(); if (opts.ignoreCase) x = x.toLowerCase(); if (opts.ignorePunct) x = x.replace(/[^\p{L}\p{M}\p{N}\s]/gu, ''); return x; }; }
   function lines(t) { var s = String(t).replace(/\r\n?/g, '\n'); if (s === '') return []; return s.split('\n'); }
   function words(t) { return String(t).match(/\s+|[\p{L}\p{M}\p{N}_]+|[^\s\p{L}\p{M}\p{N}_]/gu) || []; }
-  function lineDiff(a, b, opts) { return diff(lines(a), lines(b), norm(opts || {})); }
+  function lineDiff(a, b, opts) {
+    opts = opts || {};
+    var A = lines(a), B = lines(b);
+    if (opts.ignoreBlank) { A = A.filter(function (x) { return x.trim() !== ''; }); B = B.filter(function (x) { return x.trim() !== ''; }); }
+    return diff(A, B, norm(opts));
+  }
   function wordDiff(a, b, opts) { return diff(words(a), words(b), norm(opts || {})); }
   function stats(ops) { var s = { same: 0, added: 0, removed: 0 }; ops.forEach(function (o) { if (o.t === '=') s.same++; else if (o.t === '+') s.added++; else s.removed++; }); return s; }
   /** pair runs of - and + into side-by-side rows with line numbers */
@@ -79,5 +84,46 @@
     }
     return out.join('\n') + '\n';
   }
-  return { diff: diff, lines: lines, words: words, lineDiff: lineDiff, wordDiff: wordDiff, stats: stats, rows: rows, unified: unified };
+
+  function charDiff(a, b, opts) { var o = opts || {}; return diff(Array.from(String(a)), Array.from(String(b)), function (c) { return o.ignoreCase ? c.toLowerCase() : c; }); }
+  /** How alike two texts are, 0 to 100, from the share of items kept. */
+  function similarity(ops) {
+    var s = stats(ops), total = s.same * 2 + s.added + s.removed;
+    return total ? Math.round(s.same * 2 / total * 1000) / 10 : 100;
+  }
+  /** Hide long runs of unchanged rows, keeping `ctx` rows around each change. */
+  function foldRows(rs, ctx) {
+    ctx = ctx == null ? 3 : ctx;
+    var keep = rs.map(function (r) { return r.type !== 'same'; }), out = [], i;
+    rs.forEach(function (r, k) { if (r.type !== 'same') for (i = Math.max(0, k - ctx); i <= Math.min(rs.length - 1, k + ctx); i++) keep[i] = true; });
+    for (i = 0; i < rs.length; i++) {
+      if (keep[i]) { out.push(rs[i]); continue; }
+      var j = i; while (j < rs.length && !keep[j]) j++;
+      out.push({ type: 'fold', count: j - i }); i = j - 1;
+    }
+    return out;
+  }
+  /** Group a diff into change blocks: [{ type: 'same', lines } | { type: 'change', id, left, right }]. */
+  function blocks(ops) {
+    var out = [], id = 0, i = 0;
+    while (i < ops.length) {
+      if (ops[i].t === '=') { var same = []; while (i < ops.length && ops[i].t === '=') { same.push(ops[i].b); i++; } out.push({ type: 'same', lines: same }); continue; }
+      var l = [], r = []; while (i < ops.length && ops[i].t !== '=') { if (ops[i].t === '-') l.push(ops[i].a); else r.push(ops[i].b); i++; }
+      out.push({ type: 'change', id: id++, left: l, right: r });
+    }
+    return out;
+  }
+  /** Build a merged text: for each change block keep 'left', 'right' (default) or 'both'. */
+  function merge(bl, choices) {
+    var out = [];
+    bl.forEach(function (b) {
+      if (b.type === 'same') { out.push.apply(out, b.lines); return; }
+      var c = (choices || {})[b.id] || 'right';
+      if (c === 'left' || c === 'both') out.push.apply(out, b.left);
+      if (c === 'right' || c === 'both') out.push.apply(out, b.right);
+    });
+    return out.join('\n');
+  }
+
+  return { charDiff: charDiff, similarity: similarity, foldRows: foldRows, blocks: blocks, merge: merge, diff: diff, lines: lines, words: words, lineDiff: lineDiff, wordDiff: wordDiff, stats: stats, rows: rows, unified: unified };
 });

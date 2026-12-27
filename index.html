@@ -21,15 +21,26 @@
     <label class="field">Changed<textarea id="b" spellcheck="false"></textarea></label>
   </div>
   <div class="row">
-    <label class="field">View<select id="view"><option value="side">Side by side</option><option value="unified">Unified diff</option><option value="words">Words (for prose)</option></select></label>
+    <label class="field">View<select id="view"><option value="side">Side by side</option><option value="unified">Unified diff</option><option value="words">Words (for prose)</option><option value="chars">Characters (codes, IDs)</option></select></label>
+    <label class="field"><span><input id="fold" type="checkbox" checked> Only changes</span></label>
     <label class="field"><span><input id="ws" type="checkbox"> Ignore spacing</span></label>
     <label class="field"><span><input id="case" type="checkbox"> Ignore case</span></label>
+    <label class="field"><span><input id="blank" type="checkbox"> Ignore blank lines</span></label>
+    <label class="field"><span><input id="punct" type="checkbox"> Ignore punctuation</span></label>
     <button id="swap" type="button">Swap</button><button id="sample" type="button">Sample</button>
     <label class="field">Load original<input id="fa" type="file"></label><label class="field">Load changed<input id="fb" type="file"></label>
   </div>
   <p id="stats" aria-live="polite"></p>
 </section>
-<section class="card"><div class="view" id="out"></div><div class="row"><button id="dl" type="button">Download .diff</button><button id="copy" type="button">Copy unified diff</button></div></section>
+<section class="card"><div class="row"><button id="prev" type="button">Previous change</button><button id="next" type="button">Next change</button><span class="note" id="pos"></span></div>
+<div class="view" id="out"></div><div class="row"><button id="dl" type="button">Download .diff</button><button id="copy" type="button">Copy unified diff</button><button id="print" type="button">Print report</button></div></section>
+<section class="card">
+  <h2>Merge</h2>
+  <p class="note">Pick which version to keep for each change. The result updates below.</p>
+  <div id="merge"></div>
+  <label class="field">Merged text<textarea id="merged" spellcheck="false" readonly></textarea></label>
+  <div class="row"><button id="allLeft" type="button">Keep all original</button><button id="allRight" type="button">Keep all changed</button><button id="copyMerged" type="button">Copy merged text</button><button id="dlMerged" type="button">Download merged text</button></div>
+</section>
 </main>
 <footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/text-diff-checker">Source on GitHub</a> · MIT · <a href="https://github.com/itsmefaijas">More projects</a></footer>
 <script src="diff.js"></script><script src="app.js"></script>

@@ -103,3 +103,15 @@ table.d td.n{color:#888;text-align:right;user-select:none;width:3rem}
 del{background:rgba(192,57,43,.35);text-decoration:none}ins{background:rgba(46,139,87,.35);text-decoration:none}
 pre.u{margin:0;padding:.5rem;font-size:.85rem;white-space:pre-wrap}
 .prose{padding:.6rem;white-space:pre-wrap;line-height:1.6}
+
+/* v3 features */
+table.d tr.fold td { text-align: center; color: var(--muted); font-size: .85rem; padding: .3rem; background: var(--card); }
+.here { outline: 2px solid var(--blue); outline-offset: 1px; }
+.prose.mono { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+.mblock { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .6rem .8rem; margin: .5rem 0; }
+.mblock .row { gap: 1rem; align-items: center; }
+.mblock pre { margin: .35rem 0 0; padding: .4rem .6rem; border-radius: 6px; white-space: pre-wrap; font-size: .85rem; }
+.mblock pre.mdel { background: rgba(220, 38, 38, .1); }
+.mblock pre.mins { background: rgba(22, 163, 74, .12); }
+#merged { min-height: 8rem; }
+@media print { .card:has(#merge), .row, header p { display: none; } }

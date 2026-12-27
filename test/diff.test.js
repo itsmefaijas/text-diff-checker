@@ -46,3 +46,29 @@ test('unified output applies with patch', () => {
   execFileSync('patch', ['a.txt', 'p.diff'], { cwd: dir });
   assert.equal(fs.readFileSync(path.join(dir, 'a.txt'), 'utf8'), b);
 });
+
+test('characters, similarity, ignore blank and punctuation', () => {
+  const cd = D.charDiff('INV-2027-014', 'INV-2027-041');
+  assert.equal(cd.filter(o => o.t !== '+').map(o => o.a).join(''), 'INV-2027-014');
+  assert.equal(cd.filter(o => o.t !== '-').map(o => o.b).join(''), 'INV-2027-041');
+  assert.equal(D.stats(cd).same, 11);
+  assert.equal(D.stats(D.charDiff('abc', 'abd')).same, 2);
+  assert.equal(D.similarity(D.lineDiff('a\nb', 'a\nb')), 100);
+  assert.equal(D.similarity(D.lineDiff('a\nb', 'a\nc')), 50);
+  assert.equal(D.stats(D.lineDiff('a\n\nb', 'a\nb\n\n', { ignoreBlank: true })).added, 0);
+  assert.equal(D.stats(D.lineDiff('Hello, world!', 'Hello world', { ignorePunct: true })).added, 0);
+});
+
+test('fold unchanged rows', () => {
+  const a = Array.from({ length: 20 }, (_, i) => 'l' + i).join('\n'), b = a.replace('l10', 'X');
+  const f = D.foldRows(D.rows(D.lineDiff(a, b)), 2);
+  assert.deepEqual(f.map(r => r.type === 'fold' ? 'fold' + r.count : r.type), ['fold8', 'same', 'same', 'change', 'same', 'same', 'fold7']);
+});
+
+test('blocks and merge', () => {
+  const bl = D.blocks(D.lineDiff('a\nb\nc\nd', 'a\nB\nc\nd\ne'));
+  assert.deepEqual(bl.map(x => x.type), ['same', 'change', 'same', 'change']);
+  assert.equal(D.merge(bl), 'a\nB\nc\nd\ne');
+  assert.equal(D.merge(bl, { 0: 'left', 1: 'left' }), 'a\nb\nc\nd');
+  assert.equal(D.merge(bl, { 0: 'both' }), 'a\nb\nB\nc\nd\ne');
+});

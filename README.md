@@ -9,7 +9,12 @@ Compare two versions of a quotation, contract, article or code and see exactly w
 - Side-by-side view with line numbers and word-level highlights inside changed lines
 - Unified diff (`diff -u` format) to copy or download, which `patch` can apply
 - Word view for prose, with deletions and insertions inline
-- Ignore spacing and ignore case options
+- Character view for codes, invoice numbers and IDs
+- "Only changes" folds long unchanged stretches; next and previous change buttons
+- Similarity score (how alike the two texts are)
+- Merge: pick the original, the changed or both for each change, then copy or download the merged text
+- Ignore spacing, case, blank lines or punctuation
+- Print a report
 - Works with any script (Arabic, Malayalam, emoji)
 - Load either side from a file, swap sides, try the sample
 
