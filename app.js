@@ -83,8 +83,8 @@
   $('dlMerged').onclick = function () { var x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([$('merged').value], { type: 'text/plain' })); x.download = 'merged.txt'; document.body.appendChild(x); x.click(); x.remove(); };
   $('swap').onclick = function () { var t = $('a').value; $('a').value = $('b').value; $('b').value = t; render(); };
   $('sample').onclick = function () {
-    $('a').value = 'Quotation for Al Noor Trading\nItem: Website design\nPrice: OMR 350\nDelivery: 14 days\nPayment: 50% advance';
-    $('b').value = 'Quotation for Al Noor Trading LLC\nItem: Website design\nPrice: OMR 320\nDelivery: 10 days\nPayment: 50% advance\nValid until 31 January';
+    $('a').value = 'Quotation for Al Noor Trading\nItem: Website design\nPrice: RO 350\nDelivery: 14 days\nPayment: 50% advance';
+    $('b').value = 'Quotation for Al Noor Trading LLC\nItem: Website design\nPrice: RO 320\nDelivery: 10 days\nPayment: 50% advance\nValid until 31 January';
     render();
   };
   [['fa', 'a'], ['fb', 'b']].forEach(function (p) { $(p[0]).addEventListener('change', function () { var f = $(p[0]).files[0]; if (f) f.text().then(function (t) { $(p[1]).value = t; render(); }); }); });
